@@ -2,7 +2,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from app.logging_config import log_error
-from app.schemas import ErrorResponse
+from app.schemas import ErrorResponse, ProblemDetails
 
 
 def error_response(status_code, error_type, message, details=None, headers=None):
@@ -23,7 +23,8 @@ async def internal_error(request: Request, exc: Exception):
 async def validation_error(request, exc):
     log_error(request, exc, 422)
     errors = [
-        {"field": ".".join(map(str, e["loc"])), "message": e["msg"], "type": e["type"]}
+        {"field": ".".join(map(str, e["loc"])), "message": e["msg"], "code": e["type"]}
         for e in exc.errors()
     ]
-    return error_response(422, "ValidationError", "Request validation failed", errors)
+    problem = ProblemDetails(instance=request.url.path, errors=errors)
+    return JSONResponse(problem.model_dump(), status_code=422, media_type="application/problem+json")
