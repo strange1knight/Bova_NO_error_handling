@@ -1,4 +1,5 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from string import punctuation
 
 
 class ErrorResponse(BaseModel):
@@ -14,6 +15,13 @@ class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=16)
     phone: str | None = "Unknown"
+
+    @field_validator("password")
+    @classmethod
+    def check_password(cls, value: str) -> str:
+        if not any(char.isdigit() for char in value) or not any(char in punctuation for char in value):
+            raise ValueError("Добавьте в пароль цифру и специальный символ")
+        return value
 
 
 class ValidationErrorDetail(BaseModel):
