@@ -18,3 +18,12 @@ async def custom_error(request: Request, exc):
 async def internal_error(request: Request, exc: Exception):
     log_error(request, exc, 500)
     return error_response(500, "InternalServerError", "Internal Server Error")
+
+
+async def validation_error(request, exc):
+    log_error(request, exc, 422)
+    errors = [
+        {"field": ".".join(map(str, e["loc"])), "message": e["msg"], "type": e["type"]}
+        for e in exc.errors()
+    ]
+    return error_response(422, "ValidationError", "Request validation failed", errors)
