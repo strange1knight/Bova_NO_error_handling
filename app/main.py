@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+from uuid import uuid4
+
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 
 from app.exceptions import CustomExceptionA, CustomExceptionB
@@ -21,3 +23,11 @@ app.include_router(test_routes_router)
 @app.get("/")
 async def root():
     return {"message": "Hello, Error Handling Lab!"}
+
+
+@app.middleware("http")
+async def identify_request(request: Request, call_next):
+    request.state.request_id = str(uuid4())
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request.state.request_id
+    return response

@@ -50,6 +50,7 @@ def context(request, status):
         except (ValueError, UnicodeError):
             body = "[invalid JSON]"
     return {
+        "request_id": request.state.request_id,
         "method": request.method, "path": request.url.path, "status": status,
         "headers": masked(dict(request.headers)), "query": masked(dict(request.query_params)),
         "params": masked(request.path_params), "cookies": dict.fromkeys(request.cookies, "***"),

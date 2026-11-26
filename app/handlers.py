@@ -17,7 +17,8 @@ async def custom_error(request: Request, exc):
 
 async def internal_error(request: Request, exc: Exception):
     log_error(request, exc, 500)
-    return error_response(500, "InternalServerError", "Internal Server Error")
+    return error_response(500, "InternalServerError", "Internal Server Error",
+                          headers={"X-Request-ID": request.state.request_id})
 
 
 async def validation_error(request, exc):
