@@ -69,5 +69,5 @@ def log_error(request, exc, status):
 def setup_logging():
     logger.remove()
     logger.add(sys.stderr, level=settings.log_level, format="{time:HH:mm:ss} {level} {message} {extra}", diagnose=False)
-    logger.add(settings.log_file, rotation="00:00", retention="7 days", compression="gz",
+    logger.add(settings.log_file, rotation=["00:00", "10 MB"], retention="7 days", compression="gz",
                serialize=True, level=settings.log_level, diagnose=False)
